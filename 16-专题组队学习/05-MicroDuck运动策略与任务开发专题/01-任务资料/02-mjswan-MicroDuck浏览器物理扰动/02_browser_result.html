@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MicroDuck 02 浏览器物理扰动 — 总结与实验报告</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #263348;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #34d399;
+      --warn: #fb7185;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at top right, #1e293b 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 32px 20px 64px;
+    }
+    .container { max-width: 1080px; margin: 0 auto; }
+    header {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(52, 211, 153, 0.08));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 { font-size: 28px; font-weight: 700; margin-bottom: 12px; }
+    .one-liner {
+      font-size: 16px;
+      color: #e2e8f0;
+      border-left: 3px solid var(--accent-2);
+      padding-left: 14px;
+    }
+    h2 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 28px 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .card h3 {
+      font-size: 15px;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .card p { font-size: 14px; color: #cbd5e1; }
+    .card code {
+      background: rgba(15, 23, 42, 0.7);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13px;
+      color: #7dd3fc;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+    .kpi .label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .kpi .value { font-size: 24px; font-weight: 700; color: var(--text); }
+    .kpi .value.ok { color: var(--accent-2); }
+    .kpi .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .media-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    video {
+      width: 100%;
+      max-height: 520px;
+      border-radius: 10px;
+      background: #020617;
+      display: block;
+    }
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      align-items: center;
+    }
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn:hover { background: #334155; border-color: var(--accent); }
+    .btn.push1 { border-color: rgba(251, 113, 133, 0.5); color: #fda4af; }
+    .btn.push2 { border-color: rgba(167, 139, 250, 0.5); color: #c4b5fd; }
+    .figure img {
+      width: 100%;
+      border-radius: 10px;
+      display: block;
+      background: #fff;
+    }
+    .caption {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+    details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+    }
+    summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--accent); }
+    pre {
+      margin-top: 12px;
+      padding: 14px;
+      background: #0b1120;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 12.5px;
+      color: #cbd5e1;
+    }
+    footer {
+      margin-top: 36px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">MicroDuck · 02 浏览器物理扰动</span>
+      <h1>MicroDuck 物理扰动闭环：总结与本地实测报告</h1>
+      <p class="one-liner">
+        <strong>一句话总结：</strong>复用已训练好的 <code>walking</code> 策略（<code>obs[1,61] → action[1,14]</code>），在不重新训练的前提下，通过引擎级外力或速度冲击检验机器人在浏览器端（MuJoCo WASM + ONNX Runtime Web）与本地 MuJoCo 闭环中的抗扰恢复能力。
+      </p>
+    </header>
+
+    <h2>一、3 个核心知识点</h2>
+    <div class="grid-3">
+      <div class="card">
+        <h3>1. 引擎级物理扰动，而非策略动作</h3>
+        <p>
+          浏览器端拖拽鸭子时，前端将鼠标射线位移换算为外力写入 <code>mjData.xfrc_applied</code>；仿真回放端则在行走第 75 步与第 175 步直接施加确定性机身速度冲击（<code>+0.55 m/s</code> 与 <code>-0.45 m/s</code>），松手/冲击后完全由 MuJoCo 接触动力学与策略闭环接管。
+        </p>
+      </div>
+      <div class="card">
+        <h3>2. 纯静态浏览器运行与跨源隔离</h3>
+        <p>
+          mjswan 将场景与 ONNX 打包为纯静态目录，无需 Python 后端逐步仿真；本地托管时需由 <code>serve_mjswan.py</code> 补全 <code>.js/.wasm/.onnx/.mjz</code> 的 MIME 类型，并添加 <code>COOP: same-origin</code> 与 <code>COEP: require-corp</code> 响应头以开启多线程 WASM 所需的 <code>SharedArrayBuffer</code>。
+        </p>
+      </div>
+      <div class="card">
+        <h3>3. 确定性抗扰评测与自动化录制</h3>
+        <p>
+          本地闭环以 <code>vx = 0.28 m/s</code> 运行 500 步（10 s @ 50 Hz），量化记录跌倒状态、最低高度、直立余弦 <code>upright_cos</code> 与位移轨迹；浏览器端则可通过 <code>record_mjswan_drag_demo.py</code> 借助 Playwright 自动完成多方向拖拽并录屏留档。
+        </p>
+      </div>
+    </div>
+
+    <h2>二、本地 CPU MuJoCo 实测指标（500 步 / 10.0 s）</h2>
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="label">抗扰状态（两次冲击）</div>
+        <div class="value ok">未跌倒</div>
+        <div class="sub">fell = false · 全程稳定恢复</div>
+      </div>
+      <div class="kpi">
+        <div class="label">最低机身高度</div>
+        <div class="value">0.1107 m</div>
+        <div class="sub">安全阈值 &gt; 0.065 m</div>
+      </div>
+      <div class="kpi">
+        <div class="label">最小直立余弦</div>
+        <div class="value">0.9959</div>
+        <div class="sub">upright_cos（阈值 &gt; 0.70）</div>
+      </div>
+      <div class="kpi">
+        <div class="label">10 秒最终位移</div>
+        <div class="value">1.111 m</div>
+        <div class="sub">横向偏移仅 y = 0.006 m</div>
+      </div>
+      <div class="kpi">
+        <div class="label">冲击事件</div>
+        <div class="value">2 次</div>
+        <div class="sub">1.5s (+0.55) / 3.5s (-0.45 m/s)</div>
+      </div>
+    </div>
+
+    <h2>三、10 秒物理扰动闭环仿真视频</h2>
+    <div class="media-box">
+      <video id="simVideo" controls playsinline preload="metadata" src="./assets/perturbation_cpu.mp4"></video>
+      <div class="controls-row">
+        <button class="btn" onclick="seekTo(0)">回到起点 (0.0s)</button>
+        <button class="btn push1" onclick="seekTo(1.2)">定位前向冲击 (+0.55 m/s @ 1.5s)</button>
+        <button class="btn push2" onclick="seekTo(3.2)">定位后向冲击 (-0.45 m/s @ 3.5s)</button>
+        <button class="btn" onclick="seekTo(6.5)">定位稳定恢复段 (6.5s)</button>
+      </div>
+      <p class="caption">
+        后端：ONNX Runtime CPU → MuJoCo CPU（50 Hz 控制 / 200 Hz 物理，策略 SHA-256：<code>e36332d3…141daa6c</code>）。
+      </p>
+    </div>
+
+    <h2>四、关键帧对比与物理响应曲线</h2>
+    <div class="media-box figure">
+      <img src="./assets/perturbation_keyframes.png" alt="物理扰动四阶段关键帧对比" />
+      <p class="caption">图 1：扰动前（1.0 s）、前向冲击后（1.6 s）、后向冲击后（3.6 s）与恢复行走（7.0 s）关键帧对比。</p>
+    </div>
+
+    <div class="media-box figure">
+      <img src="./assets/perturbation_curves.png" alt="物理扰动速度、姿态与位移响应曲线" />
+      <p class="caption">图 2：红线（t = 1.5 s）对应 +0.55 m/s 前向冲击，紫线（t = 3.5 s）对应 -0.45 m/s 后向冲击；可见机身速度在冲击后迅速收敛回指令速度 0.28 m/s，高度与直立度保持稳定。</p>
+    </div>
+
+    <h2>五、完整实验报告 JSON</h2>
+    <details>
+      <summary>展开查看 perturbation_cpu_report.json</summary>
+      <pre>{
+  "task": "perturbation",
+  "backend": "ONNX Runtime CPU -> MuJoCo CPU (add_perturbation exact impulse)",
+  "policy_sha256": "e36332d383997d51401897734cd3e79cf5038406feddb18b4d57ecfb141daa6c",
+  "command": [0.28, 0.0, 0.0],
+  "push_events": [
+    { "step": 75, "time_s": 1.5, "impulse_vx_m_s": 0.55 },
+    { "step": 175, "time_s": 3.5, "impulse_vx_m_s": -0.45 }
+  ],
+  "steps": 500,
+  "sim_duration_s": 10.0,
+  "fell": false,
+  "fell_at_step": null,
+  "min_height_m": 0.1107,
+  "min_upright_cos": 0.9959,
+  "final_x_m": 1.1107,
+  "final_y_m": 0.006
+}</pre>
+    </details>
+
+    <footer>
+      Every Embodied · MicroDuck 运动策略与任务开发专题 ·
+      <a href="./README.md">查看原任务说明 README</a> ·
+      <a href="../../03-Notebook/02_浏览器物理扰动_CPU_MuJoCo.ipynb">查看对应 Notebook</a>
+    </footer>
+  </div>
+
+  <script>
+    function seekTo(sec) {
+      const v = document.getElementById("simVideo");
+      v.currentTime = sec;
+      v.play().catch(() => {});
+    }
+  </script>
+</body>
+</html>

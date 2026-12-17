@@ -1,0 +1,31 @@
+{
+  "task": "perturbation",
+  "backend": "ONNX Runtime CPU -> MuJoCo CPU (add_perturbation exact impulse)",
+  "policy_sha256": "e36332d383997d51401897734cd3e79cf5038406feddb18b4d57ecfb141daa6c",
+  "command": [
+    0.28,
+    0.0,
+    0.0
+  ],
+  "push_events": [
+    {
+      "step": 75,
+      "time_s": 1.5,
+      "impulse_vx_m_s": 0.55
+    },
+    {
+      "step": 175,
+      "time_s": 3.5,
+      "impulse_vx_m_s": -0.45
+    }
+  ],
+  "steps": 500,
+  "sim_duration_s": 10.0,
+  "fell": false,
+  "fell_at_step": null,
+  "min_height_m": 0.1107,
+  "min_upright_cos": 0.9959,
+  "final_x_m": 1.1107,
+  "final_y_m": 0.006,
+  "video": "C:\\embodied_2026\\every-embodied\\16-专题组队学习\\05-MicroDuck运动策略与任务开发专题\\03-Notebook\\outputs\\perturbation_cpu\\perturbation_cpu.mp4"
+}
