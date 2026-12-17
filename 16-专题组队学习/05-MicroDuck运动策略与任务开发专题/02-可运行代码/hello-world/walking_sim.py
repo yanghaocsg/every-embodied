@@ -72,8 +72,13 @@ class WalkingSimulation:
         import onnxruntime as ort
 
         self.mujoco = mujoco
-        scene = Path(playground) / "src/mjlab_microduck/robot/microduck/scene.xml"
-        self.model = mujoco.MjModel.from_xml_path(str(scene.resolve()))
+        scene = (Path(playground) / "src/mjlab_microduck/robot/microduck/scene.xml").resolve()
+        prev_cwd = Path.cwd()
+        try:
+            os.chdir(scene.parent)
+            self.model = mujoco.MjModel.from_xml_path(scene.name)
+        finally:
+            os.chdir(prev_cwd)
         self.model.opt.timestep = 0.005
         self.model.actuator_forcerange[:, 0] = -TORQUE_LIMIT_NM
         self.model.actuator_forcerange[:, 1] = TORQUE_LIMIT_NM
